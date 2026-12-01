@@ -112,8 +112,8 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
       <div class="d-flex flex-column flex-lg-row align-items-center justify-content-center w-100 mb-5">
         <div class="col-lg-6 mb-3 mb-lg-0 d-flex flex-column align-items-center justify-content-center wheel-container">
           <!-- Regolo digitale interattivo -->
-          <img src="/assets/img/regolo-ostetrico-outside.webp" class="img-fluid outer-circle" alt="<?= $t['altOuter'] ?>">
-          <img src="/assets/img/regolo-ostetrico-inside.webp" class="img-fluid inner-circle" alt="<?= $t['altInner'] ?>" id="innerCircle">
+          <img src="/assets/img/regolo-i18n/regolo-outside-<?= $regoloLang ?>.svg" class="img-fluid outer-circle" alt="<?= $t['altOuter'] ?>">
+          <img src="/assets/img/regolo-i18n/regolo-inside-<?= $regoloLang ?>.svg" class="img-fluid inner-circle" alt="<?= $t['altInner'] ?>" id="innerCircle" draggable="false">
         </div>
 
         <div class="col-lg-6 d-flex flex-column align-items-center justify-content-center text-center" id="resultContainer">

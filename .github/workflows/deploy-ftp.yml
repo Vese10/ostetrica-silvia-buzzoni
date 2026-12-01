@@ -26,3 +26,4 @@ jobs:
             .github/**
             .agent/**
             FAQ.docx
+            tools/**
