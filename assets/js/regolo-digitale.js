@@ -3,13 +3,55 @@ const innerCircle = document.getElementById("innerCircle");
 const dateDisplay = document.getElementById("data-output");
 const clickSound = new Audio("/assets/sounds/regolo-sound.mp3"); // Percorso del suono di click
 
+// --- Traduzioni (lingua letta da <html lang="...">; default italiano) ---
+const REGOLO_I18N = {
+  it: {
+    flatpickrLocale: "it",
+    months: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+    weeksDays: (w, d) => `${w} settimane + ${d} giorni`,
+    by: (a) => "entro il " + a,
+    between: (a, b) => "tra il " + a + " e il " + b + " circa",
+    from: (a) => "a partire dal " + a,
+  },
+  en: {
+    flatpickrLocale: "default",
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    weeksDays: (w, d) => `${w} weeks + ${d} days`,
+    by: (a) => "by " + a,
+    between: (a, b) => "approximately between " + a + " and " + b,
+    from: (a) => "from " + a,
+  },
+  fil: {
+    // flatpickr non ha una traduzione ufficiale in filippino: locale definita qui
+    flatpickrLocale: {
+      weekdays: {
+        shorthand: ["Lin", "Lun", "Mar", "Miy", "Huw", "Biy", "Sab"],
+        longhand: ["Linggo", "Lunes", "Martes", "Miyerkules", "Huwebes", "Biyernes", "Sabado"],
+      },
+      months: {
+        shorthand: ["Ene", "Peb", "Mar", "Abr", "May", "Hun", "Hul", "Ago", "Set", "Okt", "Nob", "Dis"],
+        longhand: ["Enero", "Pebrero", "Marso", "Abril", "Mayo", "Hunyo", "Hulyo", "Agosto", "Setyembre", "Oktubre", "Nobyembre", "Disyembre"],
+      },
+      firstDayOfWeek: 0,
+      rangeSeparator: " hanggang ",
+    },
+    months: ["Enero", "Pebrero", "Marso", "Abril", "Mayo", "Hunyo", "Hulyo", "Agosto", "Setyembre", "Oktubre", "Nobyembre", "Disyembre"],
+    weeksDays: (w, d) => `${w} linggo at ${d} araw`,
+    by: (a) => "hanggang " + a,
+    between: (a, b) => "humigit-kumulang mula " + a + " hanggang " + b,
+    from: (a) => "simula " + a,
+  },
+};
+const pageLang = (document.documentElement.lang || "it").toLowerCase().split("-")[0];
+const T = REGOLO_I18N[pageLang] || REGOLO_I18N.it;
+
 // Variabili per tracciare lo stato
 let currentDate = new Date(new Date().getFullYear(), 0, 1); // Data iniziale: 1 Gennaio dell'anno corrente
 let totalRotation = 0; // Rotazione accumulata in gradi
 
 // Inizializza Flatpickr per il campo data
 flatpickr(dateDisplay, {
-  locale: "it",
+  locale: T.flatpickrLocale,
   dateFormat: "d F Y",
   altInput: true,
   altFormat: "d F Y",
@@ -46,11 +88,7 @@ function updateDate(rotation) {
 
 // Funzione per aggiornare il display della data
 function updateDateDisplay(date) {
-  dateDisplay.value = date.toLocaleDateString("it-IT", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  dateDisplay.value = `${date.getDate()} ${T.months[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 // Funzione per aggiornare le date delle fasi della gravidanza
@@ -64,7 +102,7 @@ function calculatePregnancyStages(referenceDate) {
 
   const formatDate = (date) => {
     const day = String(date.getDate()).padStart(2, "0");
-    const month = date.toLocaleString("it-IT", { month: "long" });
+    const month = T.months[date.getMonth()];
     const year = date.getFullYear();
     return `${day} ${month} ${year}`;
   };
@@ -77,23 +115,21 @@ function calculatePregnancyStages(referenceDate) {
   const days = diffDays % 7; // Giorni restanti
 
   document.getElementById("dueDate").innerText = formatDate(dueDate);
-  document.getElementById(
-    "currentWeeks"
-  ).innerText = `${weeks} settimane + ${days} giorni`;
+  document.getElementById("currentWeeks").innerText = T.weeksDays(weeks, days);
   document.getElementById("week37").innerText = formatDate(week37);
-  document.getElementById("firstTrimesterScan").innerText =
-    "entro il " + formatDate(firstTrimesterScan);
-  document.getElementById("morphologicalScan").innerText =
-    "tra il " +
-    formatDate(morphologicalStart) +
-    " e il " +
-    formatDate(morphologicalEnd) +
-    " circa";
-  document.getElementById("fetalPresentationControl").innerText =
-    "a partire dal " + formatDate(fetalPresentationControl);
+  document.getElementById("firstTrimesterScan").innerText = T.by(
+    formatDate(firstTrimesterScan)
+  );
+  document.getElementById("morphologicalScan").innerText = T.between(
+    formatDate(morphologicalStart),
+    formatDate(morphologicalEnd)
+  );
+  document.getElementById("fetalPresentationControl").innerText = T.from(
+    formatDate(fetalPresentationControl)
+  );
 }
 
-/* 
+/*
  // Funzione per aggiornare le date delle fasi della gravidanza
 function calculatePregnancyStages(referenceDate) {
   const currentDate = new Date();
@@ -168,7 +204,7 @@ function synchronizeRotationWithDate(date) {
 // Sincronizza il campo Flatpickr con la data aggiornata
 function synchronizeFlatpickrWithDate(date) {
   flatpickr(dateDisplay, {
-    locale: "it",
+    locale: T.flatpickrLocale,
     defaultDate: date,
     altInput: true,
     altFormat: "d F Y",

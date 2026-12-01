@@ -580,6 +580,27 @@ ul {
   font-weight: bold;
 }
 
+/* Selettore lingua regolo (solo versioni EN / FIL) */
+.regolo-lang-switch {
+  display: flex;
+  gap: 8px;
+}
+
+.regolo-lang-switch a {
+  padding: 4px 14px;
+  border: 1px solid var(--main);
+  border-radius: 20px;
+  color: var(--main);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.regolo-lang-switch a.active {
+  background-color: var(--main);
+  color: #ffffff;
+}
+
 .vese {
   font-style: italic;
   text-decoration: underline;
