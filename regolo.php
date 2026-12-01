@@ -70,8 +70,8 @@
       <div class="d-flex flex-column flex-lg-row align-items-center justify-content-center w-100">
         <div class="col-lg-6 mb-3 mb-lg-0 d-flex flex-column align-items-center justify-content-center wheel-container">
           <!-- Regolo digitale interattivo -->
-          <img src="assets/img/regolo-ostetrico-outside.webp" class="img-fluid outer-circle" alt="Regolo Ostetrico Mesi">
-          <img src="assets/img/regolo-ostetrico-inside.webp" class="img-fluid inner-circle" alt="Regolo Ostetrico Dettagli" id="innerCircle">
+          <img src="assets/img/regolo-i18n/regolo-outside-it.svg" class="img-fluid outer-circle" alt="Regolo Ostetrico Mesi">
+          <img src="assets/img/regolo-i18n/regolo-inside-it.svg" class="img-fluid inner-circle" alt="Regolo Ostetrico Dettagli" id="innerCircle">
         </div>
 
         <div class="col-lg-6 d-flex flex-column align-items-center justify-content-center text-center" id="resultContainer">

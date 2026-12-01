@@ -287,6 +287,16 @@ def inner_svg(L):
 
 
 LANGS = {
+    'it': {
+        'months': ['GENNAIO', 'FEBBRAIO', 'MARZO', 'APRILE', 'MAGGIO', 'GIUGNO', 'LUGLIO',
+                   'AGOSTO', 'SETTEMBRE', 'OTTOBRE', 'NOVEMBRE', 'DICEMBRE'],
+        'lmp': ('1° giorno ultima', 'mestruazione'),
+        'week': 'settimana',
+        'scan1': ['eco 1°', 'trimestre'],
+        'morpho': ['morfologica'],
+        'fetal': ['controllo pres.', 'fetale'],
+        'due': ['data presunta', 'del parto'],
+    },
     'en': {
         'months': ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY',
                    'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'],
