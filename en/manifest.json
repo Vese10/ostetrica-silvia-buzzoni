@@ -1,0 +1,15 @@
+{
+  "name": "Pregnancy Wheel - Bahai Arugaan Ni Maria",
+  "short_name": "Pregnancy Wheel",
+  "lang": "en",
+  "start_url": "/en/pregnancy-wheel",
+  "scope": "/en/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#722A82",
+  "icons": [
+    { "src": "/assets/img/bam/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/bam/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/bam/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

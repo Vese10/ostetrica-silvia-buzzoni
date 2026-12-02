@@ -17,8 +17,8 @@ $regoloTranslations = [
     'htmlLang'    => 'en',
     'ogLocale'    => 'en_GB',
     'path'        => '/en/pregnancy-wheel',
-    'title'       => 'Digital Pregnancy Wheel - Midwife Silvia Buzzoni',
-    'description' => 'Digital pregnancy wheel by Silvia Buzzoni, independent midwife in Ferrara: calculate your due date and the key stages of your pregnancy.',
+    'title'       => 'Pregnancy Wheel - Bahai Arugaan Ni Maria',
+    'description' => 'Digital pregnancy wheel by Bahai Arugaan Ni Maria: calculate your due date and the key stages of your pregnancy.',
     'h1'          => 'The digital pregnancy wheel',
     'intro'       => 'Turn the wheel or fill in any of the fields below:<br>the others update automatically.',
     'instruction' => 'First day of your last menstrual period:',
@@ -42,8 +42,8 @@ $regoloTranslations = [
     'htmlLang'    => 'fil',
     'ogLocale'    => 'fil_PH',
     'path'        => '/fil/gulong-ng-pagbubuntis',
-    'title'       => 'Digital Pregnancy Wheel - Midwife Silvia Buzzoni',
-    'description' => 'Digital pregnancy wheel ni Silvia Buzzoni, midwife sa Ferrara: kalkulahin ang iyong due date at ang mahahalagang yugto ng iyong pagbubuntis.',
+    'title'       => 'Pregnancy Wheel - Bahai Arugaan Ni Maria',
+    'description' => 'Digital pregnancy wheel ng Bahai Arugaan Ni Maria: kalkulahin ang iyong due date at ang mahahalagang yugto ng iyong pagbubuntis.',
     'h1'          => 'Ang digital na pregnancy wheel',
     'intro'       => 'Paikutin ang wheel o punan ang alinman sa mga field sa ibaba:<br>awtomatikong mag-a-update ang iba.',
     'instruction' => 'Unang araw ng iyong huling regla:',
@@ -77,12 +77,23 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:title" content="<?= htmlspecialchars($t['title']) ?>">
   <meta property="og:description" content="<?= htmlspecialchars($t['description']) ?>">
-  <meta property="og:image" content="https://ostetricasilviabuzzoni.it/assets/img/favicon.webp">
+  <meta property="og:image" content="https://ostetricasilviabuzzoni.it/assets/img/bam/og-image.jpg?v=<?= @filemtime(__DIR__ . '/../assets/img/bam/og-image.jpg') ?>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bahai Arugaan Ni Maria - A Bumi Sehat Birthing Manger">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="<?= $pageUrl ?>">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="<?= $t['ogLocale'] ?>">
   <meta name="description" content="<?= htmlspecialchars($t['description']) ?>">
-  <link rel="icon" type="image/x-icon" href="/assets/img/favicon.webp">
+  <!-- Icone Bahai Arugaan Ni Maria: favicon, app sulla schermata home (Android / iPhone) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/bam/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/bam/favicon-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/bam/icon-180.png">
+  <link rel="manifest" href="/<?= $regoloLang ?>/manifest.json">
+  <meta name="apple-mobile-web-app-title" content="Pregnancy Wheel">
+  <meta name="application-name" content="Pregnancy Wheel">
+  <meta name="theme-color" content="#722A82">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
     integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="/assets/css/style.css">
