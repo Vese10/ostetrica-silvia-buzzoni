@@ -13,6 +13,10 @@
       by: (a) => "by " + a,
       between: (a, b) => "approximately between " + a + " and " + b,
       from: (a) => "from " + a,
+      atWeeks: (w, d) => `at ${w} weeks + ${d} days`,
+      range: (a, b) => `typical range: ${a} – ${b}`,
+      tooEarly: "available from week 10",
+      afterTerm: "week 40 reached: the growth charts end here",
     },
     fil: {
       // flatpickr non ha una traduzione ufficiale in filippino
@@ -32,6 +36,10 @@
       by: (a) => "hanggang " + a,
       between: (a, b) => "humigit-kumulang mula " + a + " hanggang " + b,
       from: (a) => "simula " + a,
+      atWeeks: (w, d) => `sa ${w} linggo at ${d} araw`,
+      range: (a, b) => `karaniwang saklaw: ${a} – ${b}`,
+      tooEarly: "makikita simula sa ika-10 linggo",
+      afterTerm: "naabot na ang ika-40 linggo: dito nagtatapos ang growth chart",
     },
   };
   const lang = (document.documentElement.lang || "en").toLowerCase().split("-")[0];
@@ -47,6 +55,35 @@
   };
   const daysBetween = (a, b) =>
     Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  // --- peso fetale stimato: Hadlock et al., Radiology 1991 (grammi, settimane 10-40)
+  //     [10° percentile, 50° percentile, 90° percentile]
+  const HADLOCK = {
+    10: [26, 35, 44], 11: [34, 45, 56], 12: [43, 58, 73], 13: [55, 73, 91], 14: [70, 93, 116],
+    15: [88, 117, 146], 16: [110, 146, 183], 17: [136, 181, 226], 18: [167, 223, 279], 19: [205, 273, 341],
+    20: [248, 331, 414], 21: [299, 399, 499], 22: [359, 478, 598], 23: [426, 568, 710], 24: [503, 670, 838],
+    25: [589, 785, 981], 26: [685, 913, 1141], 27: [791, 1055, 1319], 28: [908, 1210, 1513], 29: [1034, 1379, 1724],
+    30: [1169, 1559, 1949], 31: [1313, 1751, 2189], 32: [1465, 1953, 2441], 33: [1622, 2162, 2703], 34: [1783, 2377, 2971],
+    35: [1946, 2595, 3244], 36: [2110, 2813, 3516], 37: [2271, 3028, 3785], 38: [2427, 3236, 4045], 39: [2576, 3435, 4294],
+    40: [2714, 3619, 4524],
+  };
+  // interpolazione lineare giorno per giorno tra due settimane
+  function estimateWeight(days) {
+    const w = Math.floor(days / 7);
+    if (w < 10 || days > 280) return null;
+    if (w >= 40) return HADLOCK[40];
+    const f = (days % 7) / 7;
+    return HADLOCK[w].map((v, i) => v + (HADLOCK[w + 1][i] - v) * f);
+  }
+  const grams = (g) => {
+    const v = Math.round(g);
+    if (v >= 1000) return (v / 1000).toLocaleString(lang === "fil" ? "en-PH" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kg";
+    return v + " g";
+  };
+  const pounds = (g) => {
+    const oz = Math.round(g / 28.3495);
+    return oz >= 16 ? `${Math.floor(oz / 16)} lb ${oz % 16} oz` : `${oz} oz`;
+  };
+
   const formatDate = (d) => `${String(d.getDate()).padStart(2, "0")} ${T.months[d.getMonth()]} ${d.getFullYear()}`;
 
   // --- elementi
@@ -84,6 +121,7 @@
       weeksInput.value = "";
       daysInput.value = "";
       RESULT_IDS.forEach((id) => (out(id).innerText = "–"));
+      renderWeight(null);
       return;
     }
     lmpPicker.setDate(lmp, false);
@@ -101,6 +139,26 @@
     out("fetalPresentationControl").innerText = T.from(formatDate(addDays(lmp, 224))); // 32+0
     out("week37").innerText = formatDate(addDays(lmp, 259)); // 37+0
     out("week42").innerText = formatDate(addDays(lmp, 294)); // 42+0
+    renderWeight(elapsed);
+  }
+
+  function renderWeight(days) {
+    const value = out("weightValue");
+    const detail = out("weightDetail");
+    if (days === null || days < 0 || days > 294) {
+      value.innerText = "–";
+      detail.innerText = "";
+      return;
+    }
+    const at = T.atWeeks(Math.floor(days / 7), days % 7);
+    const est = estimateWeight(days);
+    if (!est) {
+      value.innerText = "–";
+      detail.innerText = days < 70 ? `${at} · ${T.tooEarly}` : `${at} · ${T.afterTerm}`;
+      return;
+    }
+    value.innerText = `≈ ${grams(est[1])} (${pounds(est[1])})`;
+    detail.innerText = `${at} · ${T.range(grams(est[0]), grams(est[2]))}`;
   }
 
   function applyRotation(animate) {

@@ -31,6 +31,8 @@ $regoloTranslations = [
     'pickDate'    => 'Select a date',
     'week37'      => 'Start of week 37 (full term):',
     'week42'      => 'Start of week 42:',
+    'weight'      => 'Estimated baby weight today:',
+    'weightNote'  => 'Indicative value based on the Hadlock growth charts (50th percentile). Only an ultrasound can estimate your baby’s actual weight.',
     'firstScan'   => 'First trimester scan:',
     'morphoScan'  => 'Anatomy scan:',
     'fetalCheck'  => 'Fetal presentation check:',
@@ -56,6 +58,8 @@ $regoloTranslations = [
     'pickDate'    => 'Pumili ng petsa',
     'week37'      => 'Simula ng ika-37 linggo (full term):',
     'week42'      => 'Simula ng ika-42 linggo:',
+    'weight'      => 'Tinatayang timbang ng sanggol ngayon:',
+    'weightNote'  => 'Tinatayang halaga batay sa Hadlock growth chart (50th percentile). Ultrasound lamang ang makapagbibigay ng aktuwal na timbang ng iyong sanggol.',
     'firstScan'   => 'Ultrasound sa unang trimester:',
     'morphoScan'  => 'Anatomy scan (morphology ultrasound):',
     'fetalCheck'  => 'Pagsusuri sa posisyon ng sanggol:',
@@ -215,6 +219,23 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
       background: var(--bam-light);
     }
 
+    .bam-wheel .bam-weight-value {
+      color: var(--bam-dark);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .bam-wheel .bam-weight-detail {
+      color: var(--bam-text);
+      font-size: 14px;
+    }
+
+    .bam-wheel .bam-weight-note {
+      color: var(--bam-text);
+      font-size: 12px;
+      opacity: 0.75;
+    }
+
     .bam-wheel .inner-circle {
       touch-action: none;
     }
@@ -293,6 +314,14 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
               <button type="submit" class="bam-btn"><?= $t['calculate'] ?></button>
             </div>
           </form>
+
+          <!-- Peso fetale stimato in base all'età gestazionale di oggi -->
+          <div class="bam-field bam-weight">
+            <p class="regolo-text mb-1"><?= $t['weight'] ?></p>
+            <p class="bam-weight-value mb-1" id="weightValue">–</p>
+            <p class="bam-weight-detail mb-2" id="weightDetail"></p>
+            <p class="bam-weight-note mb-0"><?= $t['weightNote'] ?></p>
+          </div>
 
           <h2 class="text-center regolo-title mt-4 mb-3"><?= $t['h2'] ?></h2>
           <div class="regolo-results">
