@@ -7,6 +7,7 @@ Uso (dalla root del progetto):
     python tools/regolo-svg/genera_svg.py
 
 Per modificare le traduzioni: dizionario LANGS in fondo al file.
+'center_logo' (opzionale): logo in assets/img/ da mettere al centro del disco al posto dell'illustrazione.
 Per aggiungere una lingua: nuova voce in LANGS + voce in include/regolo-i18n.php.
 Output: assets/img/regolo-i18n/regolo-{outside,inside}-<lingua>.svg
 Il font Open Sans viene scaricato automaticamente al primo avvio (non versionato).
@@ -174,6 +175,23 @@ def illustration_b64():
     return base64.b64encode(buf.getvalue()).decode(), box, R
 
 
+def logo_b64(filename, R):
+    """Logo ritagliato sul contenuto e ridimensionato per stare inscritto nel cerchio di raggio R."""
+    src = Image.open(os.path.join(SITE, 'assets', 'img', filename)).convert('RGB')
+    bg = Image.new('RGB', src.size, (255, 255, 255))
+    from PIL import ImageChops
+    bbox = ImageChops.difference(src, bg).convert('L').point(lambda v: 255 if v > 20 else 0).getbbox()
+    crop = src.crop(bbox)
+    ratio = crop.width / crop.height
+    w = 2 * R / math.sqrt(1 + 1 / ratio ** 2)   # rettangolo inscritto nel cerchio
+    h = w / ratio
+    px_w = round(w * 4)                          # 4x per nitidezza su schermi HiDPI
+    img = crop.resize((px_w, round(px_w / ratio)), Image.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, 'WEBP', quality=90, method=6)
+    return base64.b64encode(buf.getvalue()).decode(), w, h
+
+
 def week_angle(w):
     return w * 7 * DEG_DAY
 
@@ -182,8 +200,12 @@ def inner_svg(L):
     C = 220
     p = []
     p.append(f'<circle cx="{C}" cy="{C}" r="218.5" fill="#fff" stroke="{DARK}" stroke-width="3"/>')
-    b64, box, R = illustration_b64()
-    p.append(f'<image href="data:image/webp;base64,{b64}" x="{C - R}" y="{C - R}" width="{2 * R}" height="{2 * R}"/>')
+    if L.get('center_logo'):
+        b64, w, h = logo_b64(L['center_logo'], 112)
+        p.append(f'<image href="data:image/webp;base64,{b64}" x="{f(C - w / 2)}" y="{f(C - h / 2)}" width="{f(w)}" height="{f(h)}"/>')
+    else:
+        b64, box, R = illustration_b64()
+        p.append(f'<image href="data:image/webp;base64,{b64}" x="{C - R}" y="{C - R}" width="{2 * R}" height="{2 * R}"/>')
     p.append(f'<circle cx="{C}" cy="{C}" r="123.5" fill="none" stroke="{DARK}" stroke-width="3"/>')
 
     HL = {13: PINK, 19: PINK, 22: PINK, 32: PINK, 37: PINK, 40: STRONG}
@@ -306,6 +328,7 @@ LANGS = {
         'morpho': ['anatomy scan'],
         'fetal': ['fetal presentation', 'check'],
         'due': ['estimated', 'due date'],
+        'center_logo': 'BAM-logo.png',
     },
     'fil': {
         'months': ['ENERO', 'PEBRERO', 'MARSO', 'ABRIL', 'MAYO', 'HUNYO', 'HULYO',
@@ -316,6 +339,7 @@ LANGS = {
         'morpho': ['anatomy scan'],
         'fetal': ['pagsusuri sa posisyon', 'ng sanggol'],
         'due': ['tinatayang petsa', 'ng panganganak'],
+        'center_logo': 'BAM-logo.png',
     },
 }
 
