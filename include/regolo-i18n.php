@@ -20,11 +20,17 @@ $regoloTranslations = [
     'title'       => 'Digital Pregnancy Wheel - Midwife Silvia Buzzoni',
     'description' => 'Digital pregnancy wheel by Silvia Buzzoni, independent midwife in Ferrara: calculate your due date and the key stages of your pregnancy.',
     'h1'          => 'The digital pregnancy wheel',
-    'instruction' => 'Turn the wheel or select the date of the<br>first day of your last menstrual period:',
+    'intro'       => 'Turn the wheel or fill in any of the fields below:<br>the others update automatically.',
+    'instruction' => 'First day of your last menstrual period:',
     'h2'          => 'The stages of your pregnancy',
     'dueDate'     => 'Estimated due date:',
     'currentWeeks' => 'You are currently at:',
-    'week37'      => 'Start of week 37:',
+    'weeksUnit'   => 'weeks',
+    'daysUnit'    => 'days',
+    'calculate'   => 'Calculate',
+    'pickDate'    => 'Select a date',
+    'week37'      => 'Start of week 37 (full term):',
+    'week42'      => 'Start of week 42:',
     'firstScan'   => 'First trimester scan:',
     'morphoScan'  => 'Anatomy scan:',
     'fetalCheck'  => 'Fetal presentation check:',
@@ -39,11 +45,17 @@ $regoloTranslations = [
     'title'       => 'Digital Pregnancy Wheel - Midwife Silvia Buzzoni',
     'description' => 'Digital pregnancy wheel ni Silvia Buzzoni, midwife sa Ferrara: kalkulahin ang iyong due date at ang mahahalagang yugto ng iyong pagbubuntis.',
     'h1'          => 'Ang digital na pregnancy wheel',
-    'instruction' => 'Paikutin ang wheel o piliin ang petsa ng<br>unang araw ng iyong huling regla:',
+    'intro'       => 'Paikutin ang wheel o punan ang alinman sa mga field sa ibaba:<br>awtomatikong mag-a-update ang iba.',
+    'instruction' => 'Unang araw ng iyong huling regla:',
     'h2'          => 'Ang mga yugto ng iyong pagbubuntis',
     'dueDate'     => 'Tinatayang petsa ng panganganak (due date):',
     'currentWeeks' => 'Sa kasalukuyan, ikaw ay nasa:',
-    'week37'      => 'Simula ng ika-37 linggo:',
+    'weeksUnit'   => 'linggo',
+    'daysUnit'    => 'araw',
+    'calculate'   => 'Kalkulahin',
+    'pickDate'    => 'Pumili ng petsa',
+    'week37'      => 'Simula ng ika-37 linggo (full term):',
+    'week42'      => 'Simula ng ika-42 linggo:',
     'firstScan'   => 'Ultrasound sa unang trimester:',
     'morphoScan'  => 'Anatomy scan (morphology ultrasound):',
     'fetalCheck'  => 'Pagsusuri sa posisyon ng sanggol:',
@@ -121,6 +133,85 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
       color: #ffffff;
     }
 
+    .bam-wheel .bam-field {
+      width: 100%;
+      max-width: 440px;
+      margin-bottom: 12px;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.7);
+      border-left: 4px solid var(--bam-dark);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(33, 29, 30, 0.08);
+    }
+
+    .bam-wheel .bam-field label {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .bam-wheel .bam-input {
+      width: 100%;
+      padding: 6px 12px;
+      border: 1px solid var(--bam-light);
+      border-radius: 20px;
+      background: #ffffff;
+      color: var(--bam-text);
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .bam-wheel .bam-input::placeholder {
+      color: var(--bam-light);
+      font-weight: 500;
+    }
+
+    .bam-wheel .bam-input:focus {
+      outline: 2px solid var(--bam-dark);
+      outline-offset: 1px;
+    }
+
+    .bam-wheel .bam-weeks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .bam-wheel .bam-weeks .regolo-text {
+      margin: 0;
+    }
+
+    .bam-wheel .bam-number {
+      width: 70px;
+      cursor: text;
+    }
+
+    .bam-wheel .bam-btn {
+      padding: 6px 18px;
+      border: none;
+      border-radius: 20px;
+      background: var(--bam-dark);
+      color: #ffffff;
+      font-weight: 700;
+      transition: background-color 0.2s;
+    }
+
+    .bam-wheel .bam-btn:hover,
+    .bam-wheel .bam-btn:focus-visible {
+      background: var(--bam-light);
+    }
+
+    .bam-wheel .inner-circle {
+      touch-action: none;
+    }
+
+    .bam-wheel .inner-circle.is-animating {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .bam-wheel .flatpickr-day.selected,
     .bam-wheel .flatpickr-day.selected:hover {
       background: var(--bam-dark);
@@ -170,15 +261,35 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
         </div>
 
         <div class="col-lg-6 d-flex flex-column align-items-center justify-content-center text-center" id="resultContainer">
-          <p class="regolo-text"><?= $t['instruction'] ?><br><input type="text" id="data-output" class="regolo-result text-center" readonly></p>
-          <h2 class="text-center regolo-title mb-3"><?= $t['h2'] ?></h2>
+          <p class="regolo-text mb-3"><?= $t['intro'] ?></p>
+
+          <!-- Tre punti di partenza per il calcolo, sempre sincronizzati -->
+          <div class="bam-field">
+            <label class="regolo-text" for="data-output"><?= $t['instruction'] ?></label>
+            <input type="text" id="data-output" class="bam-input" placeholder="<?= $t['pickDate'] ?>" readonly>
+          </div>
+          <div class="bam-field">
+            <label class="regolo-text" for="dueDateInput"><?= $t['dueDate'] ?></label>
+            <input type="text" id="dueDateInput" class="bam-input" placeholder="<?= $t['pickDate'] ?>" readonly>
+          </div>
+          <form class="bam-field" id="weeksForm">
+            <label class="regolo-text" for="inputWeeks"><?= $t['currentWeeks'] ?></label>
+            <div class="bam-weeks">
+              <input type="number" id="inputWeeks" class="bam-input bam-number" placeholder="0" min="0" max="44" inputmode="numeric" aria-label="<?= $t['weeksUnit'] ?>">
+              <span class="regolo-text"><?= $t['weeksUnit'] ?> +</span>
+              <input type="number" id="inputDays" class="bam-input bam-number" placeholder="0" min="0" max="6" inputmode="numeric" aria-label="<?= $t['daysUnit'] ?>">
+              <span class="regolo-text"><?= $t['daysUnit'] ?></span>
+              <button type="submit" class="bam-btn"><?= $t['calculate'] ?></button>
+            </div>
+          </form>
+
+          <h2 class="text-center regolo-title mt-4 mb-3"><?= $t['h2'] ?></h2>
           <div class="regolo-results">
-            <p class="regolo-text"><?= $t['dueDate'] ?><br><span id="dueDate" class="regolo-result"></span></p>
-            <p class="regolo-text"><?= $t['currentWeeks'] ?><br><span id="currentWeeks" class="regolo-result"></span></p>
-            <p class="regolo-text"><?= $t['week37'] ?><br><span id="week37" class="regolo-result"></span></p>
             <p class="regolo-text"><?= $t['firstScan'] ?><br><span id="firstTrimesterScan" class="regolo-result"></span></p>
             <p class="regolo-text"><?= $t['morphoScan'] ?><br><span id="morphologicalScan" class="regolo-result"></span></p>
             <p class="regolo-text"><?= $t['fetalCheck'] ?><br><span id="fetalPresentationControl" class="regolo-result"></span></p>
+            <p class="regolo-text"><?= $t['week37'] ?><br><span id="week37" class="regolo-result"></span></p>
+            <p class="regolo-text"><?= $t['week42'] ?><br><span id="week42" class="regolo-result"></span></p>
           </div>
         </div>
       </div>
@@ -189,7 +300,7 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-  <script src="/assets/js/regolo-digitale.js"></script>
+  <script src="/assets/js/regolo-bam.js?v=<?= @filemtime(__DIR__ . '/../assets/js/regolo-bam.js') ?>"></script>
 
 </body>
 
