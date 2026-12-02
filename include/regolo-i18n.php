@@ -80,6 +80,53 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap" rel="stylesheet">
   <title><?= htmlspecialchars($t['title']) ?></title>
   <?php include __DIR__ . '/../modules/cookie-banner/cookie-banner.php'; ?>
+  <!-- Palette Bahai Arugaan Ni Maria: valida solo per le versioni EN / FIL -->
+  <style>
+    body.bam-wheel {
+      --main: #211D1E;
+      --bam-dark: #722A82;
+      --bam-light: #976BA4;
+      --bam-text: #211D1E;
+      background: #ffffff;
+    }
+
+    .bam-wheel .regolo {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--bam-light) 35%, #ffffff), #ffffff);
+    }
+
+    .bam-wheel .bam-logo {
+      width: 280px;
+      max-width: 75%;
+      height: auto;
+    }
+
+    .bam-wheel .title,
+    .bam-wheel .regolo-title {
+      color: var(--bam-dark);
+    }
+
+    .bam-wheel .regolo-text,
+    .bam-wheel .regolo-result,
+    .bam-wheel .flatpickr-input {
+      color: var(--bam-text);
+    }
+
+    .bam-wheel .regolo-lang-switch a {
+      border-color: var(--bam-dark);
+      color: var(--bam-dark);
+    }
+
+    .bam-wheel .regolo-lang-switch a.active {
+      background-color: var(--bam-dark);
+      color: #ffffff;
+    }
+
+    .bam-wheel .flatpickr-day.selected,
+    .bam-wheel .flatpickr-day.selected:hover {
+      background: var(--bam-dark);
+      border-color: var(--bam-dark);
+    }
+  </style>
 </head>
 
 <!-- Google tag (gtag.js) -->
@@ -95,12 +142,12 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
   gtag('config', 'G-1RH0YQGVRW');
 </script>
 
-<body>
-
-  <?php include __DIR__ . '/menu.php'; ?>
+<body class="bam-wheel">
 
   <section class="container-fluid regolo">
     <div class="container-fluid d-flex flex-column align-items-center justify-content-center">
+
+      <img src="/assets/img/bam-logo-hd.webp?v=<?= @filemtime(__DIR__ . '/../assets/img/bam-logo-hd.webp') ?>" class="bam-logo mt-4" width="1469" height="759" alt="Bahai Arugaan Ni Maria - A Bumi Sehat Birthing Manger">
 
       <!-- Selettore lingua: solo EN / FIL -->
       <nav class="regolo-lang-switch mt-4" aria-label="<?= $t['langLabel'] ?>">
@@ -112,8 +159,14 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
       <div class="d-flex flex-column flex-lg-row align-items-center justify-content-center w-100 mb-5">
         <div class="col-lg-6 mb-3 mb-lg-0 d-flex flex-column align-items-center justify-content-center wheel-container">
           <!-- Regolo digitale interattivo -->
-          <img src="/assets/img/regolo-i18n/regolo-outside-<?= $regoloLang ?>.svg" class="img-fluid outer-circle" alt="<?= $t['altOuter'] ?>">
-          <img src="/assets/img/regolo-i18n/regolo-inside-<?= $regoloLang ?>.svg" class="img-fluid inner-circle" alt="<?= $t['altInner'] ?>" id="innerCircle" draggable="false">
+          <?php
+          // ?v=data di modifica: il browser ricarica le SVG quando vengono rigenerate
+          $svgDir = __DIR__ . '/../assets/img/regolo-i18n/';
+          $outerSvg = 'regolo-outside-' . $regoloLang . '.svg';
+          $innerSvg = 'regolo-inside-' . $regoloLang . '.svg';
+          ?>
+          <img src="/assets/img/regolo-i18n/<?= $outerSvg ?>?v=<?= @filemtime($svgDir . $outerSvg) ?>" class="img-fluid outer-circle" alt="<?= $t['altOuter'] ?>">
+          <img src="/assets/img/regolo-i18n/<?= $innerSvg ?>?v=<?= @filemtime($svgDir . $innerSvg) ?>" class="img-fluid inner-circle" alt="<?= $t['altInner'] ?>" id="innerCircle" draggable="false">
         </div>
 
         <div class="col-lg-6 d-flex flex-column align-items-center justify-content-center text-center" id="resultContainer">
@@ -132,15 +185,10 @@ $pageUrl = 'https://ostetricasilviabuzzoni.it' . $t['path'];
     </div>
   </section>
 
-  <?php include __DIR__ . '/footer.php'; ?>
-
-  <script src="/modules/contact-form/contact-form.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-  <script src="/assets/js/nav-drop-down.js"></script>
-  <script src="/assets/js/scrollToSection.js"></script>
   <script src="/assets/js/regolo-digitale.js"></script>
 
 </body>

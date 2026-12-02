@@ -7,6 +7,7 @@ Uso (dalla root del progetto):
     python tools/regolo-svg/genera_svg.py
 
 Per modificare le traduzioni: dizionario LANGS in fondo al file.
+'colors' (opzionale): palette DARK/PINK/STRONG/STRONG_TEXT, default colori Silvia Buzzoni.
 'center_logo' (opzionale): logo in assets/img/ da mettere al centro del disco al posto dell'illustrazione.
 Per aggiungere una lingua: nuova voce in LANGS + voce in include/regolo-i18n.php.
 Output: assets/img/regolo-i18n/regolo-{outside,inside}-<lingua>.svg
@@ -27,6 +28,7 @@ os.makedirs(OUT, exist_ok=True)
 DARK = '#5d5852'
 PINK = '#e9cac5'
 STRONG = '#ef7887'
+STRONG_TEXT = DARK   # colore del numero dentro il cerchio della 40a settimana
 DEG_DAY = 360 / 365
 
 FONT_PATH = os.path.join(HERE, 'OpenSans.ttf')
@@ -177,10 +179,14 @@ def illustration_b64():
 
 def logo_b64(filename, R):
     """Logo ritagliato sul contenuto e ridimensionato per stare inscritto nel cerchio di raggio R."""
-    src = Image.open(os.path.join(SITE, 'assets', 'img', filename)).convert('RGB')
-    bg = Image.new('RGB', src.size, (255, 255, 255))
-    from PIL import ImageChops
-    bbox = ImageChops.difference(src, bg).convert('L').point(lambda v: 255 if v > 20 else 0).getbbox()
+    src = Image.open(os.path.join(SITE, 'assets', 'img', filename))
+    if src.mode == 'RGBA':                       # logo con sfondo trasparente
+        bbox = src.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+    else:                                        # logo su sfondo bianco
+        src = src.convert('RGB')
+        bg = Image.new('RGB', src.size, (255, 255, 255))
+        from PIL import ImageChops
+        bbox = ImageChops.difference(src, bg).convert('L').point(lambda v: 255 if v > 20 else 0).getbbox()
     crop = src.crop(bbox)
     ratio = crop.width / crop.height
     w = 2 * R / math.sqrt(1 + 1 / ratio ** 2)   # rettangolo inscritto nel cerchio
@@ -220,7 +226,8 @@ def inner_svg(L):
             x, y = polar(C, C, RN, a)
             circles.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="11.5" fill="{HL[w]}" stroke="{DARK}" stroke-width="0.9"/>')
         d = SEMI.line(str(w), 10.5)
-        nums.append(f'<path d="{d}" transform="translate({C} {C}) rotate({f(a)}) translate(0 {f(-RN + SEMI.cap * 10.5 / 2)})"/>')
+        fill = f' fill="{STRONG_TEXT}"' if HL.get(w) == STRONG and STRONG_TEXT != DARK else ''
+        nums.append(f'<path d="{d}"{fill} transform="translate({C} {C}) rotate({f(a)}) translate(0 {f(-RN + SEMI.cap * 10.5 / 2)})"/>')
     p.append(f'<path d="{" ".join(ticks)}" stroke="{DARK}" stroke-width="1.2" fill="none"/>')
     p.append(''.join(circles))
     p.append(f'<g fill="{DARK}">' + ''.join(nums) + '</g>')
@@ -308,6 +315,10 @@ def inner_svg(L):
             + ''.join(p) + '</svg>')
 
 
+# Palette Bahai Arugaan Ni Maria (versioni EN / FIL)
+BAM_COLORS = {'DARK': '#211D1E', 'PINK': '#976BA4', 'STRONG': '#722A82', 'STRONG_TEXT': '#ffffff'}
+DEFAULT_COLORS = {'DARK': DARK, 'PINK': PINK, 'STRONG': STRONG, 'STRONG_TEXT': STRONG_TEXT}
+
 LANGS = {
     'it': {
         'months': ['GENNAIO', 'FEBBRAIO', 'MARZO', 'APRILE', 'MAGGIO', 'GIUGNO', 'LUGLIO',
@@ -328,7 +339,8 @@ LANGS = {
         'morpho': ['anatomy scan'],
         'fetal': ['fetal presentation', 'check'],
         'due': ['estimated', 'due date'],
-        'center_logo': 'BAM-logo.png',
+        'center_logo': 'bam-logo-hd.png',
+        'colors': BAM_COLORS,
     },
     'fil': {
         'months': ['ENERO', 'PEBRERO', 'MARSO', 'ABRIL', 'MAYO', 'HUNYO', 'HULYO',
@@ -339,11 +351,13 @@ LANGS = {
         'morpho': ['anatomy scan'],
         'fetal': ['pagsusuri sa posisyon', 'ng sanggol'],
         'due': ['tinatayang petsa', 'ng panganganak'],
-        'center_logo': 'BAM-logo.png',
+        'center_logo': 'bam-logo-hd.png',
+        'colors': BAM_COLORS,
     },
 }
 
 for code, L in LANGS.items():
+    globals().update(L.get('colors', DEFAULT_COLORS))
     for kind, svg in (('outside', outer_svg(L['months'])), ('inside', inner_svg(L))):
         path = os.path.join(OUT, f'regolo-{kind}-{code}.svg')
         with open(path, 'w', encoding='utf-8') as fh:
