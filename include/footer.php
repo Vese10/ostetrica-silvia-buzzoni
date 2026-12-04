@@ -26,7 +26,7 @@
 
   <section class="footer d-flex flex-column">
     <p class="footer-text text-center my-3 mx-5">D.ssa Silvia Buzzoni Ostetrica – p.iva 02068870381 – Iscritta all’ordine delle Ostetriche di Modena e Ferrara n. 923 - Tutti i diritti riservati</p>
-    <p class="footer-text text-center my-3 mx-5">Created by <a class="vese" href="https://vesewebdev.it/" target="_blank">Veselin Hristov<a></p>
+    <p class="footer-text text-center my-3 mx-5">Created by <a class="vese" href="https://www.krakenstudio.it/" target="_blank">Kraken Studio<a></p>
   </section>
 
 </footer>
